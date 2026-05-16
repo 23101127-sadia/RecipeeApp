@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% load rating_filters %}
+
+{% block content %}
+
+<div class="container mt-5" data-aos="fade-up">
+
+  <div class="card shadow-lg border-0">
+    <div class="card-body p-4">
+
+      <!-- Recipe Title -->
+      <h2 class="card-title mb-3">
+        {{ recipe.title }}
+      </h2>
+
+      <!-- Recipe Description -->
+      <p class="lead">
+        {{ recipe.description }}
+      </p>
+
+      <!-- Ratings Section -->
+      <div class="mt-4" data-aos="fade-right">
+
+        <h4 class="mb-3">
+          Ratings
+        </h4>
+
+        {% if recipe.ratings.all %}
+
+          <p>
+            <strong>Average Rating:</strong>
+            {{ recipe.ratings.all|average:"stars"|floatformat:1 }} / 5
+          </p>
+
+          <p class="fs-4">
+
+            {% with avg=recipe.ratings.all|average:"stars" %}
+
+              {% for i in "12345" %}
+
+                {% if forloop.counter <= avg %}
+                  ⭐
+                {% else %}
+                  ☆
+                {% endif %}
+
+              {% endfor %}
+
+            {% endwith %}
+
+          </p>
+
+        {% else %}
+
+          <p class="text-muted">
+            No ratings yet.
+          </p>
+
+        {% endif %}
+
+        <a
+          href="{% url 'add_rating' recipe.id %}"
+          class="btn btn-outline-primary btn-sm"
+        >
+          Rate this Recipe
+        </a>
+
+      </div>
+
+      <!-- Comments Section -->
+      <div class="mt-5">
+
+        <h4 class="mb-3">
+          Comments
+        </h4>
+
+        <div class="list-group">
+
+          {% for comment in recipe.comments.all %}
+
+          <div
+            class="list-group-item shadow-sm mb-2 rounded"
+            data-aos="fade-up"
+            data-aos-delay="{{ forloop.counter0|add:100 }}"
+          >
+
+            <strong>
+              {{ comment.user.username }}
+            </strong>
+
+            <p class="mb-1 mt-1">
+              {{ comment.text }}
+            </p>
+
+            <small class="text-muted">
+              {{ comment.created_at|date:"M d, Y H:i" }}
+            </small>
+
+          </div>
+
+          {% empty %}
+
+          <div class="list-group-item text-muted">
+            No comments yet. Be the first!
+          </div>
+
+          {% endfor %}
+
+        </div>
+
+        <a
+          href="{% url 'add_comment' recipe.id %}"
+          class="btn btn-outline-secondary btn-sm mt-3"
+        >
+          Add Comment
+        </a>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
